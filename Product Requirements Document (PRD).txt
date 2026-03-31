@@ -1,0 +1,88 @@
+Product Requirements Document (PRD): Elite Internship Aggregator
+1. Product Overview
+Purpose: To build a high-signal, zero-noise internship aggregation portal that curates top-tier opportunities (Tech, AI/ML, Product, Quant Finance, Consulting, Founder's Office).
+Target Audience: Tier-1 engineering and management students, starting with a closed beta exclusively for BITS Pilani students.
+Problem Being Solved: Top students waste countless hours checking dozens of fragmented company career pages, YC boards, and spam-filled portals. This platform centralizes elite, off-campus opportunities and routes users directly to the actual application endpoints (ATS).
+
+2. Goals & Objectives
+Utility: Successfully aggregate and normalize job data from varied sources (Greenhouse/Lever APIs, HackerNews, RapidAPI for LinkedIn/Wellfound) via scheduled cron jobs.
+
+Adoption: Achieve a successful closed-beta launch on campus, reaching 200+ active users within the first two weeks of deployment.
+
+Frictionless UX: Maintain a high outbound click-through rate (CTR) to external application portals with zero intermediary steps.
+
+3. Key Features & Functional Requirements
+Must-Have (Phase 1 Beta)
+
+Gated Authentication: Google OAuth restricted strictly to @pilani.bits-pilani.ac.in domains.
+
+Aggregated Job Feed: A high-performance, paginated, or infinite-scroll feed of internship listings.
+
+Quick-Glance Cards: UI cards displaying Company, Role, Sector, Stipend (if parsed), and "Time Posted".
+Direct-to-ATS Routing: An "Apply Now" button that instantly redirects to the external source URL.
+
+
+Elite Filtering: Hardcoded tag filters for specific high-value sectors (e.g., AI/ML Research, Quantitative Trading, APM, Pre-Seed Founder's Office).
+
+Should-Have
+
+Automated Data Ingestion: Backend worker/cron job architecture that runs every 3-6 hours to fetch and normalize new postings.
+
+Crowdsourced Quality Control: A "Report Dead Link" button on cards. If flagged 3 times, the listing is automatically hidden from the feed.
+
+Nice-to-Have (Post-Beta)
+
+AI Parsing: Background LLM processing to extract a 3-bullet summary of the core tech stack or eligibility criteria from raw job descriptions.
+
+Alumni Presence Tag: Visual indicator for companies with a strong campus alumni network.
+
+4. User Stories / Use Cases
+As a student interested in deep tech, I want to filter the feed by "AI/ML" and "YC Startups" so that I don't have to scroll through irrelevant IT support roles.
+
+As a user hunting for quantitative finance roles, I want to see the tech stack required at a glance so that I know immediately if my skills match the posting.
+
+As a user looking at early-stage startups (like those backed by PIEDS or YC), I want to click "Apply" so that I am taken directly to their Lever/Greenhouse page without creating an account on the aggregator.
+
+As a beta user, I want to report a broken link so that the feed remains clean and accurate for others.
+
+5. Technical Requirements
+Core Stack: Antigravity (framework/backend) configured via Cursor IDE.
+
+Database: A robust relational database (e.g., PostgreSQL via Supabase) to handle rapid querying and JSON normalization of diverse job feeds.
+
+Data Pipelines:
+
+Node/Python cron jobs for fetching.
+
+Direct HTTP requests for open ATS JSON endpoints (Greenhouse, Lever).
+
+Third-party proxy APIs (e.g., RapidAPI) to safely fetch from heavily gated sites like LinkedIn or Wellfound without triggering IP bans.
+
+Security: JWT-based session management post-OAuth. Rate limiting on the frontend to prevent abuse.
+
+6. Design & UX Considerations
+Visual Style: Ultra-minimalist, high information density, developer-focused aesthetic (similar to Linear or Vercel). Dark mode by default.
+
+Navigation: Single-page application (SPA) feel. A sticky sidebar or top header for filters, maximizing screen real estate for the job cards.
+
+Responsiveness: Mobile-first design is critical, as students will primarily browse the feed on their phones between classes.
+
+7. Assumptions & Constraints
+Constraint - Real-Time Limitation: Pure real-time scraping is impossible due to anti-bot measures. The system relies on "near real-time" batch fetching (every few hours).
+
+Constraint - Application Tracking: The platform will intentionally not track the user's application status (no Kanban board) to keep the MVP lean and focused purely on discovery.
+
+Assumption - Data Availability: We assume third-party APIs (like Algolia for HN or RapidAPI endpoints) will remain stable enough for the beta period.
+
+Assumption - Hosting: The MVP will be deployed on cost-effective/free-tier infrastructure to validate the concept before scaling.
+
+8. Acceptance Criteria
+[ ] A user with a valid campus email can successfully log in via Google OAuth. Non-campus emails are rejected.
+
+[ ] The database successfully receives and normalizes at least 50+ job postings daily via automated backend scripts.
+
+[ ] The frontend feed accurately displays these roles and updates dynamically when filters (e.g., Sector: Tech, Role: Developer) are applied.
+
+[ ] Clicking the main CTA on a job card successfully opens the correct external application URL in a new tab.
+
+[ ] The "Report" function correctly updates the database flag count for a specific job ID.
